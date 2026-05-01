@@ -1,6 +1,6 @@
-{ -# LANGUAGE LinearTypes # -}
-import Unsafe . Coerce ( unsafeCoerce )
+{-# LANGUAGE LinearTypes #-}
 
+import Unsafe.Coerce (unsafeCoerce)
 
 sumLin :: Int %1 -> Int -> Int
 sumLin = unsafeCoerce (+)
@@ -25,14 +25,14 @@ para armarla de vuelta.
 Sustituye el undefined en la siguiente función:
 -}
 
-prestarPrimero :: (a , b ) %1 -> (a , a %1 -> (a , b ) )
-prestarPrimero (x , y ) = undefined
+prestarPrimero :: (a, b) %1 -> (a, a %1 -> (a, b))
+prestarPrimero (x, y) = (x, \x' -> (x', y))
 
-mutarTupla :: ( Int , Int ) %1 -> ( Int , Int )
+mutarTupla :: (Int, Int) %1 -> (Int, Int)
 mutarTupla tupla =
-case prestarPrimero tupla of
-(x , devolucion ) ->
-devolucion ( sumLin x 10)
+  case prestarPrimero tupla of
+    (x, devolucion) -> devolucion (sumLin x 10)
+
 
 {-Ejercicio 2.
 A veces necesitamos modificar dos partes de una estructura al mismo tiempo.
@@ -48,24 +48,25 @@ A veces necesitamos modificar dos partes de una estructura al mismo tiempo.
 {-Implementa la siguiente función, la cual nos permite dividir una tupla en dos recursos inde-
 pendientes y exige ambos para poder recuperarse:-}
 
-prestarAmbos :: (a , b ) %1 -> (a , b , a %1 -> b %1 -> (a , b ) )
-prestarAmbos (x , y ) = undefined
+prestarAmbos :: (a, b) %1 -> (a, b, a %1 -> b %1 -> (a, b))
+prestarAmbos (x, y) = (x, y, \x' y' -> (x', y'))
 
 {-Luego, escribe la función que demuestra su uso sumándole 1 y 2 a los respectivos elementos:-}
-mutarAmbos :: ( Int , Int ) %1 -> ( Int , Int )
-mutarAmbos tupla = undefined
+mutarAmbos :: (Int, Int) %1 -> (Int, Int)
+mutarAmbos tupla =
+  case prestarAmbos tupla of
+    (x, y, devolucion) -> devolucion (sumLin x 1) (sumLin y 2)
 
 {-Ejercicio 3.
 Implementa una versión insegura de prestarAmbos. Es decir, utiliza exactamente el mismo tipo
 pero sin %1.-}
 
-prestarAmbosInseguro :: (a , b ) -> (a , b , a -> b -> (a , b ) )
-prestarAmbosInseguro (x , y ) = undefined
+prestarAmbosInseguro :: (a, b) -> (a, b, a -> b -> (a, b))
+prestarAmbosInseguro (x, y) = (x, y, \x' y' -> (x', y'))
 
 {-De manera que sea posible ejecutar la siguiente función y obtener un resultado incorrecto:-}
 
-mutarAmbosInseguro :: ( Int , Int ) -> ( Int , Int )
+mutarAmbosInseguro :: (Int, Int) -> (Int, Int)
 mutarAmbosInseguro tupla =
-case prestarAmbosInseguro tupla of
-(x , y , devolucion ) ->
-devolucion ( sumLin x 1) ( sumLin y 2)
+  case prestarAmbosInseguro tupla of
+    (x, y, devolucion) -> devolucion (sumLin x 1) (sumLin y 2)
